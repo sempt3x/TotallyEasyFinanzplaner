@@ -291,6 +291,8 @@
                             ToolTip="Alle Buchungen und Kreditpläne als CSV (Excel) exportieren" Click="ExportCsv_Click"/>
                     <Button Style="{StaticResource BrandMenuButton}" local:Ui.Icon="&#xE838;" Content="Speicherort"
                             ToolTip="Ordner des aktuellen Finanzplans im Explorer öffnen" Click="OpenFolder_Click"/>
+                    <Button Style="{StaticResource BrandMenuButton}" local:Ui.Icon="&#xE946;" Content="Haftungsausschluss"
+                            ToolTip="Hinweise zu Prognosen, Gewährleistung und Haftung" Click="Disclaimer_Click"/>
                 </StackPanel>
 
                 <!-- ======================================================== Seiten -->
@@ -856,8 +858,7 @@
                                 </Border>
                                 <Grid>
                                     <TextBlock x:Name="SalaryEmpty" Margin="18,14" TextWrapping="Wrap" Visibility="Collapsed"
-                                               Foreground="{DynamicResource MutedBrush}"
-                                               Text="Noch keine Gehälter erfasst. Mit „+ Gehalt“ ein Gehalt anlegen und dem Arbeitgeber bzw. Job zuordnen."/>
+                                               Foreground="{DynamicResource MutedBrush}"/>
                                     <DataGrid x:Name="SalaryGrid" Style="{StaticResource LedgerGrid}" Margin="6,0,6,6"
                                               RowStyle="{StaticResource EntriesRowStyle}"
                                               SelectionChanged="EntryGrid_SelectionChanged" MouseDoubleClick="EditEntry_Click">
@@ -969,41 +970,45 @@
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>
-                                <DataGrid x:Name="ExpenseGrid" Style="{StaticResource LedgerGrid}" Margin="6,0,6,6"
-                                          RowStyle="{StaticResource EntriesRowStyle}"
-                                          SelectionChanged="EntryGrid_SelectionChanged" MouseDoubleClick="EditEntry_Click">
-                                    <DataGrid.GroupStyle>
-                                        <GroupStyle>
-                                            <GroupStyle.HeaderTemplate>
-                                                <DataTemplate>
-                                                    <Border Style="{StaticResource GroupHeaderBox}">
-                                                        <DockPanel>
-                                                            <TextBlock DockPanel.Dock="Right" FontWeight="SemiBold" Foreground="{DynamicResource ExpenseBrush}"
-                                                                       Text="{Binding Converter={x:Static local:GroupMonthlySummary.Instance}, ConverterParameter=−}"/>
-                                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE8EC;" FontSize="12" Margin="0,0,8,0"
-                                                                       Foreground="{DynamicResource MutedBrush}"/>
-                                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
-                                                            <TextBlock Text="{Binding ItemCount, Converter={x:Static local:EntryCountText.Instance}}" Style="{StaticResource MutedText}"
-                                                                       VerticalAlignment="Center"/>
-                                                        </DockPanel>
-                                                    </Border>
-                                                </DataTemplate>
-                                            </GroupStyle.HeaderTemplate>
-                                        </GroupStyle>
-                                    </DataGrid.GroupStyle>
-                                    <DataGrid.Columns>
-                                        <DataGridTemplateColumn Header="Bezeichnung" SortMemberPath="Name" Width="*" MinWidth="110"
-                                                                CellTemplate="{StaticResource NameCell}"/>
-                                        <DataGridTemplateColumn Header="Rhythmus" SortMemberPath="RecurrenceText" Width="118"
-                                                                CellTemplate="{StaticResource RhythmCell}"/>
-                                        <DataGridTemplateColumn Header="Fällig" SortMemberPath="DueDay" Width="114"
-                                                                CellTemplate="{StaticResource DueCell}"/>
-                                        <DataGridTextColumn Header="Zeitraum" Binding="{Binding PeriodText}" Width="124"
-                                                            ElementStyle="{StaticResource MutedCellText}"/>
-                                        <DataGridTemplateColumn Header="Betrag" SortMemberPath="SignedAmount" Width="108"
-                                                                CellTemplate="{StaticResource AmountCell}"/>
-                                    </DataGrid.Columns>
-                                </DataGrid>
+                                <Grid>
+                                    <TextBlock x:Name="ExpenseEmpty" Margin="18,14" TextWrapping="Wrap" Visibility="Collapsed"
+                                               Foreground="{DynamicResource MutedBrush}"/>
+                                    <DataGrid x:Name="ExpenseGrid" Style="{StaticResource LedgerGrid}" Margin="6,0,6,6"
+                                              RowStyle="{StaticResource EntriesRowStyle}"
+                                              SelectionChanged="EntryGrid_SelectionChanged" MouseDoubleClick="EditEntry_Click">
+                                        <DataGrid.GroupStyle>
+                                            <GroupStyle>
+                                                <GroupStyle.HeaderTemplate>
+                                                    <DataTemplate>
+                                                        <Border Style="{StaticResource GroupHeaderBox}">
+                                                            <DockPanel>
+                                                                <TextBlock DockPanel.Dock="Right" FontWeight="SemiBold" Foreground="{DynamicResource ExpenseBrush}"
+                                                                           Text="{Binding Converter={x:Static local:GroupMonthlySummary.Instance}, ConverterParameter=−}"/>
+                                                                <TextBlock Style="{StaticResource Icon}" Text="&#xE8EC;" FontSize="12" Margin="0,0,8,0"
+                                                                           Foreground="{DynamicResource MutedBrush}"/>
+                                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                                                <TextBlock Text="{Binding ItemCount, Converter={x:Static local:EntryCountText.Instance}}" Style="{StaticResource MutedText}"
+                                                                           VerticalAlignment="Center"/>
+                                                            </DockPanel>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </GroupStyle.HeaderTemplate>
+                                            </GroupStyle>
+                                        </DataGrid.GroupStyle>
+                                        <DataGrid.Columns>
+                                            <DataGridTemplateColumn Header="Bezeichnung" SortMemberPath="Name" Width="*" MinWidth="110"
+                                                                    CellTemplate="{StaticResource NameCell}"/>
+                                            <DataGridTemplateColumn Header="Rhythmus" SortMemberPath="RecurrenceText" Width="118"
+                                                                    CellTemplate="{StaticResource RhythmCell}"/>
+                                            <DataGridTemplateColumn Header="Fällig" SortMemberPath="DueDay" Width="114"
+                                                                    CellTemplate="{StaticResource DueCell}"/>
+                                            <DataGridTextColumn Header="Zeitraum" Binding="{Binding PeriodText}" Width="124"
+                                                                ElementStyle="{StaticResource MutedCellText}"/>
+                                            <DataGridTemplateColumn Header="Betrag" SortMemberPath="SignedAmount" Width="108"
+                                                                    CellTemplate="{StaticResource AmountCell}"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </Grid>
                             </DockPanel>
                         </Border>
 

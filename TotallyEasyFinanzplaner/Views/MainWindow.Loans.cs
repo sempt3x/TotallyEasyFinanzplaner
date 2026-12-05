@@ -29,7 +29,9 @@ public partial class MainWindow
         LoanGrid.ItemsSource = rows;
         LoanGrid.SelectedItem = rows.FirstOrDefault(r => r.Loan.Id == _selectedLoanId);
         _refreshingLoans = false;
+        // Ohne Einträge nur den Hinweis zeigen (sonst überlagert er die Spaltenköpfe der leeren Tabelle)
         LoansEmpty.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        LoanGrid.Visibility = rows.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
 
         int credits = rows.Count(r => r.Loan.Kind == LoanKind.Kredit);
         int open = rows.Count(r => !r.IsFinished);
@@ -37,8 +39,11 @@ public partial class MainWindow
                           $" · {open} laufend";
 
         var month = FirstOfMonth(today);
-        LoansTotal.Text = "Restschuld " + Money.Format(rows.Where(r => !r.IsFinished).Sum(r => r.Remaining));
-        LoansTotalSub.Text = $"Raten {ToDateTime(month).ToString("MMMM yyyy", Money.De)}: −{Money.Plain(Recurring.LoanRates(_data.Loans, month))} €";
+        var remaining = rows.Where(r => !r.IsFinished).Sum(r => r.Remaining);
+        LoansTotal.Text = "Restschuld " + Money.Format(remaining);
+        // Rot nur bei offener Restschuld – ohne Kredite neutral
+        LoansTotal.Foreground = (System.Windows.Media.Brush)FindResource(remaining > 0 ? "ExpenseBrush" : "TextBrush");
+        LoansTotalSub.Text = $"Raten {ToDateTime(month).ToString("MMMM yyyy", Money.De)}: {Money.Signed("−", Recurring.LoanRates(_data.Loans, month))}";
 
         ShowLoanDetail(rows.FirstOrDefault(r => r.Loan.Id == _selectedLoanId));
     }

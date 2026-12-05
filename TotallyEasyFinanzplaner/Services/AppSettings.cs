@@ -18,6 +18,9 @@ public sealed class AppSettings
     /// <summary>Zuletzt verwendete Finanzpläne, neueste zuerst.</summary>
     public List<string> RecentFiles { get; set; } = [];
 
+    /// <summary>Haftungsausschluss wurde beim ersten Start angezeigt und bestätigt.</summary>
+    public bool DisclaimerAccepted { get; set; }
+
     private static string FilePath => Path.Combine(DataStore.FolderPath, "einstellungen.json");
 
     public static AppSettings Current { get; } = Load();

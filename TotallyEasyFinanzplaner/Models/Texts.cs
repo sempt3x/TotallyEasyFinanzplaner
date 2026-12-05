@@ -113,6 +113,21 @@ public static class Texts
         .. Enum.GetValues<FederalState>().OrderBy(Holidays.NameOf, StringComparer.CurrentCulture)
             .Select(s => new Option(s.ToString(), Holidays.NameOf(s))),
     ];
+
+    /// <summary>Haftungsausschluss – beim ersten Start und über "Haftungsausschluss" in der Seitenleiste.</summary>
+    public const string DisclaimerTitle = "Haftungsausschluss";
+
+    public const string Disclaimer =
+        "Totally Easy Finanzplaner ist ein Planungswerkzeug für den privaten Gebrauch.\n\n" +
+        "• Alle Werte (Kontostände, Prognosen, Tilgungspläne, Zinsen) werden ausschließlich aus deinen eigenen " +
+        "Eingaben berechnet. Es gibt keinen Abgleich mit deinem tatsächlichen Konto oder deiner Bank.\n" +
+        "• Berechnungen können vereinfacht sein und von den Abrechnungen deiner Bank oder deines Kreditgebers " +
+        "abweichen (z. B. bei Zinsen, Buchungs- und Feiertagen). Verbindlich sind allein deren Unterlagen.\n" +
+        "• Das Programm ersetzt keine Finanz-, Steuer-, Kredit- oder Anlageberatung.\n\n" +
+        "Die Software wird unter der MIT-Lizenz „wie besehen“ bereitgestellt, ohne Gewähr für Richtigkeit, " +
+        "Vollständigkeit oder Eignung für einen bestimmten Zweck. Für Entscheidungen, die du auf Grundlage der " +
+        "Ergebnisse triffst, sowie für Datenverlust (z. B. durch ein vergessenes Passwort) wird keine Haftung " +
+        "übernommen, soweit gesetzlich zulässig.";
 }
 
 public sealed record Option(object Value, string Text);
@@ -124,6 +139,10 @@ public static partial class Money
     public static string Format(decimal v) => v.ToString("C2", De);
     public static string FormatSigned(decimal v) => (v > 0 ? "+" : "") + v.ToString("C2", De);
     public static string Plain(decimal v) => v.ToString("N2", De);
+    /// <summary>Betrag mit Vorzeichen ("+" bzw. "−") – bei 0 ohne Vorzeichen (kein "−0,00 €").</summary>
+    public static string Signed(string sign, decimal v) => (v == 0 ? "" : sign) + Format(v);
+    /// <inheritdoc cref="Signed"/>
+    public static string SignedPlain(string sign, decimal v) => (v == 0 ? "" : sign) + Plain(v);
 
     /// <summary>Akzeptiert "1.234,56", "1234,56", "9.99", "12 €" usw. – betragsmäßig höchstens <see cref="Limits.MaxAmount"/>.</summary>
     public static bool TryParse(string? text, out decimal value)

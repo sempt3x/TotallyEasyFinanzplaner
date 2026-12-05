@@ -69,6 +69,14 @@ public partial class MainWindow : Window
     /// <summary>Hinweise nach dem Öffnen (Datei defekt / Format umgestellt) einmalig anzeigen.</summary>
     private void ShowLoadNotices()
     {
+        // Einmalig beim ersten Start: Haftungsausschluss (später jederzeit über die Seitenleiste abrufbar)
+        if (!AppSettings.Current.DisclaimerAccepted)
+        {
+            MessageDialog.Show(this, Texts.Disclaimer, Texts.DisclaimerTitle, MessageBoxButton.OK, MessageBoxImage.Information);
+            AppSettings.Current.DisclaimerAccepted = true;
+            AppSettings.Current.Save();
+        }
+
         if (_doc.LoadWarning is { } warning)
             MessageDialog.Show(this, warning, "Datei defekt", MessageBoxButton.OK, MessageBoxImage.Warning);
         if (_doc.LoadInfo is { } info)
@@ -223,7 +231,7 @@ public partial class MainWindow : Window
         // Monatsende
         var stats = MonthStats.Create(_data, days, FirstOfMonth(today));
         ShowAmount(DashMonthEnd, stats.Closing);
-        DashMonthEndSub.Text = $"{ToDateTime(today).ToString("MMMM", Money.De)}: +{Money.Plain(stats.Income)} / −{Money.Plain(stats.Expense)}";
+        DashMonthEndSub.Text = $"{ToDateTime(today).ToString("MMMM", Money.De)}: {Money.SignedPlain("+", stats.Income)} / {Money.SignedPlain("−", stats.Expense)}";
 
         // Tiefststand und erster negativer Tag in den nächsten 12 Monaten
         var future = days.Values.Where(d => d.Date >= today && d.Date <= horizon && d.Balance is not null).ToList();
@@ -253,7 +261,7 @@ public partial class MainWindow : Window
         // Laufende Bilanz pro Monat
         var (sal, oth, exp) = RecurringPerMonth(FirstOfMonth(today));
         ShowAmount(DashRecurring, sal + oth - exp, signed: true);
-        DashRecurringSub.Text = $"Gehalt +{Money.Plain(sal)} · Sonst. +{Money.Plain(oth)} · Ausg. −{Money.Plain(exp)}";
+        DashRecurringSub.Text = $"Gehalt {Money.SignedPlain("+", sal)} · Sonst. {Money.SignedPlain("+", oth)} · Ausg. {Money.SignedPlain("−", exp)}";
 
         RefreshCategoryBars(FirstOfMonth(today));
 
@@ -306,7 +314,7 @@ public partial class MainWindow : Window
         CategoryBars.ItemsSource = rows
             .Select(r => new CategoryRow(r.Name, r.Amount, total == 0 ? 0 : (double)(r.Amount / total)))
             .ToList();
-        CategoryTotal.Text = "−" + Money.Format(total);
+        CategoryTotal.Text = Money.Signed("−", total);
         CategorySubtitle.Text = $"Regelmäßig pro Monat · {ToDateTime(from).ToString("MMMM yyyy", Money.De)}";
     }
 
@@ -361,8 +369,8 @@ public partial class MainWindow : Window
 
         var stats = MonthStats.Create(_data, _days, _month);
         ShowAmount(StatOpening, stats.Opening);
-        StatIncome.Text = "+" + Money.Format(stats.Income);
-        StatExpense.Text = "−" + Money.Format(stats.Expense);
+        StatIncome.Text = Money.Signed("+", stats.Income);
+        StatExpense.Text = Money.Signed("−", stats.Expense);
         ShowAmount(StatClosing, stats.Closing);
         ShowAmount(StatMin, stats.Min);
         StatMinLabel.Text = stats.MinDate is { } md ? $"TIEFSTSTAND · {md:dd.MM.}" : "TIEFSTSTAND";
@@ -466,7 +474,12 @@ public partial class MainWindow : Window
         IncomeGrid.SelectedItem = incomes.FirstOrDefault(e => e.Id == selectedId);
         ExpenseGrid.SelectedItem = expenses.FirstOrDefault(e => e.Id == selectedId);
         OneTimeExpenseGrid.SelectedItem = oneTimeExpenses.FirstOrDefault(e => e.Id == selectedId);
-        SalaryEmpty.Visibility = salaries.Count == 0 && search.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        // Leere gruppierte Tabellen nur als Hinweis zeigen: WPF schiebt deren Spalten sonst zusammen,
+        // und der Hinweis würde die Spaltenköpfe überlagern
+        ShowEmptyHint(SalaryGrid, SalaryEmpty, salaries.Count, search,
+            "Noch keine Gehälter erfasst. Mit „+ Gehalt“ ein Gehalt anlegen und dem Arbeitgeber bzw. Job zuordnen.");
+        ShowEmptyHint(ExpenseGrid, ExpenseEmpty, expenses.Count, search,
+            "Noch keine regelmäßigen Ausgaben erfasst. Mit „+ Ausgabe“ Miete, Versicherungen, Abos usw. anlegen.");
 
         int jobs = salaries.Select(e => e.JobName).Distinct().Count();
         SalaryCount.Text = $"{jobs} Job{(jobs == 1 ? "" : "s")} · " + CountText(salaries);
@@ -477,7 +490,7 @@ public partial class MainWindow : Window
         // Einmalige Ausgaben: Summe der noch offenen (ab heute)
         var open = _data.Entries.Where(e => e.Type == EntryType.Ausgabe && e.IsOneTime && !e.IsFinished).ToList();
         OneTimeExpenseCount.Text = $"Einzelne Termine · {EntryCountText.Format(oneTimeExpenses.Count)}";
-        OneTimeExpenseTotal.Text = "−" + Money.Format(open.Sum(e => e.Amount));
+        OneTimeExpenseTotal.Text = Money.Signed("−", open.Sum(e => e.Amount));
         OneTimeExpenseTotalSub.Text = open.Count == 0 ? "nichts mehr offen" : $"noch offen ({open.Count})";
 
         var month = FirstOfMonth(Today);
@@ -487,9 +500,9 @@ public partial class MainWindow : Window
 
         var (sal, oth, exp) = RecurringPerMonth(month);
         SummaryTitle.Text = $"MONATLICHE BILANZ · {ToDateTime(month).ToString("MMMM yyyy", Money.De).ToUpper()}";
-        SumSalary.Text = "+" + Money.Format(sal);
-        SumIncome.Text = "+" + Money.Format(oth);
-        SumExpense.Text = "−" + Money.Format(exp);
+        SumSalary.Text = Money.Signed("+", sal);
+        SumIncome.Text = Money.Signed("+", oth);
+        SumExpense.Text = Money.Signed("−", exp);
         ShowAmount(SumRest, sal + oth - exp, signed: true);
     }
 
@@ -497,10 +510,17 @@ public partial class MainWindow : Window
     private static void SetMonthly(TextBlock value, TextBlock sub, IEnumerable<Entry> entries, DateOnly month, string sign)
     {
         var (amount, from) = Recurring.CurrentOrNext(entries, month);
-        value.Text = sign + Money.Format(amount);
+        value.Text = Money.Signed(sign, amount);
         sub.Text = from > month
             ? $"pro Monat ab {ToDateTime(from).ToString("MMMM yyyy", Money.De)}"
             : "regelmäßig pro Monat";
+    }
+
+    private static void ShowEmptyHint(DataGrid grid, TextBlock hint, int count, string search, string emptyText)
+    {
+        hint.Text = search.Length == 0 ? emptyText : $"Keine Treffer für „{search}“.";
+        hint.Visibility = count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        grid.Visibility = count == 0 ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private static string CountText(List<Entry> list)
@@ -710,6 +730,9 @@ public partial class MainWindow : Window
     }
 
     // ------------------------------------------------------------------ Daten
+
+    private void Disclaimer_Click(object sender, RoutedEventArgs e) =>
+        MessageDialog.Show(this, Texts.Disclaimer, Texts.DisclaimerTitle, MessageBoxButton.OK, MessageBoxImage.Information);
 
     private void OpenFolder_Click(object sender, RoutedEventArgs e)
     {

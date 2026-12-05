@@ -18,6 +18,7 @@
 [Bedienung](#bedienung) ·
 [Datenspeicherung](#datenspeicherung) ·
 [Sicherheit](#sicherheit--verschlüsselung) ·
+[Haftungsausschluss](#haftungsausschluss) ·
 [Lizenz](#lizenz)
 
 <br>
@@ -259,9 +260,13 @@ TotallyEasyFinanzplaner/
 
 ## Haftungsausschluss
 
-Totally Easy Finanzplaner ist ein Planungswerkzeug. Die Prognose beruht ausschließlich auf den von dir
-eingegebenen Daten und ersetzt **keine Finanz-, Steuer- oder Anlageberatung**. Es erfolgt kein Abgleich mit
-deinem tatsächlichen Konto.
+> [!IMPORTANT]
+> Totally Easy Finanzplaner ist ein Planungswerkzeug und ersetzt **keine Finanz-, Steuer-, Kredit- oder
+> Anlageberatung**. Alle Werte beruhen ausschließlich auf deinen Eingaben, es gibt keinen Abgleich mit deinem
+> Konto. Berechnungen können vereinfacht sein, verbindlich sind allein die Unterlagen deiner Bank. Die Software wird
+> „wie besehen“ und ohne Gewähr bereitgestellt.
+>
+> Vollständiger Text: **[HAFTUNGSAUSSCHLUSS.md](HAFTUNGSAUSSCHLUSS.md)**
 
 ## Lizenz
 

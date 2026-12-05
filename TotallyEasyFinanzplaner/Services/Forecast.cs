@@ -103,7 +103,7 @@ public sealed class MonthStats
     public string IncomeText => "+" + Money.Plain(Income);
     public string SalaryText => "+" + Money.Plain(Salary);
     public string OtherIncomeText => "+" + Money.Plain(OtherIncome);
-    public string ExpenseText => "−" + Money.Plain(Expense);
+    public string ExpenseText => Money.SignedPlain("−", Expense);
     public string ClosingText => Closing is { } c ? Money.Plain(c) : "–";
     public string MinText => Min is { } m ? $"{Money.Plain(m)} ({MinDate:dd.MM.})" : "–";
     public bool ClosingNegative => Closing < 0;
@@ -176,7 +176,7 @@ public static class Recurring
     public static string Describe(IEnumerable<Entry> entries, DateOnly month, string sign)
     {
         var (amount, from) = CurrentOrNext(entries, month);
-        var text = sign + Money.Format(amount) + " / Monat";
+        var text = Money.Signed(sign, amount) + " / Monat";
         return from > month ? text + " ab " + from.ToDateTime(TimeOnly.MinValue).ToString("MMM yyyy", Money.De) : text;
     }
 }
